@@ -74,6 +74,34 @@ public class AuctionService {
         log.info("Successfully cancelled auction with ID: {}", id);
     }
 
+    public List<AuctionView> searchAuctions() {
+        // TODO: Implement logic to find auctions, possibly with filters
+        return null;
+    }
+
+    public void startAuction(UUID id, Authentication authentication) {
+        // TODO: Implement logic to change auction status from SCHEDULED to ACTIVE
+        // 1. Find auction.
+        // 2. Check auth (Tier 1).
+        // 3. Update status.
+        // 4. Publish AUCTION_STARTED event to RabbitMQ for the BiddingEngine.
+    }
+
+    public Object getBidsForAuction(UUID id) {
+        // TODO: This would communicate with the BiddingEngine to get a history of bids
+        return null;
+    }
+
+    public Object getAuctionWinner(UUID id) {
+        // TODO: This would communicate with the BiddingEngine to get the final winning bid
+        return null;
+    }
+
+    public List<AuctionView> getMyAuctions(Authentication authentication) {
+        // TODO: Implement logic to find auctions by auctioneerId from the auth principal
+        return null;
+    }
+
     private AuctionView mapToAuctionView(Auction auction) {
         return new AuctionView(
             auction.getId(),

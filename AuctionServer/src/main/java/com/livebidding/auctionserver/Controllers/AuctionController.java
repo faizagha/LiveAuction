@@ -24,10 +24,11 @@ public class AuctionController {
         AuctionView newAuction = auctionService.createAuction(request, authentication);
         return new ResponseEntity<>(newAuction, HttpStatus.CREATED);
     }
-
+    
     @GetMapping
-    public ResponseEntity<List<AuctionView>> getAllAuctions() {
-        List<AuctionView> auctions = auctionService.getAllAuctions();
+    public ResponseEntity<List<AuctionView>> searchAuctions() {
+        // TODO: Add @RequestParam for filtering (e.g., ?status=ACTIVE)
+        List<AuctionView> auctions = auctionService.searchAuctions();
         return ResponseEntity.ok(auctions);
     }
 
@@ -37,9 +38,37 @@ public class AuctionController {
         return ResponseEntity.ok(auction);
     }
     
+    // --- Lifecycle Endpoints ---
+    @PostMapping("/{id}/start")
+    public ResponseEntity<Void> startAuction(@PathVariable UUID id, Authentication authentication) {
+        auctionService.startAuction(id, authentication);
+        return ResponseEntity.ok().build();
+    }
+    
     @PostMapping("/{id}/cancel")
     public ResponseEntity<Void> cancelAuction(@PathVariable UUID id, Authentication authentication) {
         auctionService.cancelAuction(id, authentication);
         return ResponseEntity.ok().build();
+    }
+    
+    // --- Information Endpoints ---
+    @GetMapping("/{id}/bids")
+    public ResponseEntity<Object> getBidsForAuction(@PathVariable UUID id) {
+        // This would likely return a List<BidDto>
+        Object bids = auctionService.getBidsForAuction(id);
+        return ResponseEntity.ok(bids);
+    }
+    
+    @GetMapping("/{id}/winner")
+    public ResponseEntity<Object> getAuctionWinner(@PathVariable UUID id) {
+        // This would likely return a WinnerDto
+        Object winner = auctionService.getAuctionWinner(id);
+        return ResponseEntity.ok(winner);
+    }
+    
+    @GetMapping("/my-auctions")
+    public ResponseEntity<List<AuctionView>> getMyAuctions(Authentication authentication) {
+        List<AuctionView> auctions = auctionService.getMyAuctions(authentication);
+        return ResponseEntity.ok(auctions);
     }
 }

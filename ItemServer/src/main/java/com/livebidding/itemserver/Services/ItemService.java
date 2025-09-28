@@ -88,6 +88,24 @@ public class ItemService {
         log.info("Successfully deleted item with ID: {}", id);
     }
 
+    public List<ItemView> getMyItems(Authentication authentication) {
+        // TODO: Implement logic to find items by ownerId from the authentication principal
+        return null;
+    }
+
+    public List<ItemView> getMarketplaceItems() {
+        // TODO: Implement logic to find items with status 'AVAILABLE'
+        return null;
+    }
+
+    public void claimItem(UUID id, Authentication authentication) {
+        // TODO: Implement logic to change item status to 'CLAIMED'
+        // 1. Find the item by ID.
+        // 2. Check if it's AVAILABLE.
+        // 3. Update status and set the auctioneerId from the authentication principal.
+        // 4. Save the item.
+    }
+
     private ItemView mapToItemView(Item item) {
         return new ItemView(
                 item.getId(),

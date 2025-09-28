@@ -19,16 +19,11 @@ public class ItemController {
 
     private final ItemService itemService;
 
+    // --- Core CRUD ---
     @PostMapping
     public ResponseEntity<ItemView> createItem(@Valid @RequestBody CreateItemRequest request, Authentication authentication) {
         ItemView newItem = itemService.createItem(request, authentication);
         return new ResponseEntity<>(newItem, HttpStatus.CREATED);
-    }
-
-    @GetMapping
-    public ResponseEntity<List<ItemView>> getAllItems() {
-        List<ItemView> items = itemService.getAllItems();
-        return ResponseEntity.ok(items);
     }
 
     @GetMapping("/{id}")
@@ -47,5 +42,25 @@ public class ItemController {
     public ResponseEntity<Void> deleteItem(@PathVariable UUID id, Authentication authentication) {
         itemService.deleteItem(id, authentication);
         return ResponseEntity.noContent().build();
+    }
+
+    // --- Business Logic Endpoints ---
+    @GetMapping("/my-items")
+    public ResponseEntity<List<ItemView>> getMyItems(Authentication authentication) {
+        List<ItemView> items = itemService.getMyItems(authentication);
+        return ResponseEntity.ok(items);
+    }
+
+    @GetMapping("/marketplace")
+    public ResponseEntity<List<ItemView>> getMarketplaceItems() {
+        // In a real app, we'd add @RequestParam for filtering and pagination
+        List<ItemView> items = itemService.getMarketplaceItems();
+        return ResponseEntity.ok(items);
+    }
+
+    @PostMapping("/{id}/claim")
+    public ResponseEntity<Void> claimItem(@PathVariable UUID id, Authentication authentication) {
+        itemService.claimItem(id, authentication);
+        return ResponseEntity.ok().build();
     }
 }
