@@ -1,0 +1,35 @@
+server:
+  # The port the application will run on INSIDE the container.
+  # Docker Compose handles mapping this to a port on your local machine (8080, 8081, etc.).
+  port: 8080
+
+# Spring Boot Configuration
+spring:
+  # --- Database (PostgreSQL) Configuration ---
+  datasource:
+    url: jdbc:postgresql://postgres:5432/identity_db
+    username: user
+    password: password
+    driver-class-name: org.postgresql.Driver
+
+  # --- JPA / Hibernate Configuration ---
+  jpa:
+    hibernate:
+      # 'update' tells Hibernate to automatically create/update database tables based on your @Entity classes.
+      # This is perfect for development. In production, you'd typically use 'validate' and a migration tool like Flyway.
+      ddl-auto: update
+    # These two lines make the SQL logs in your console much easier to read.
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # --- RabbitMQ Configuration ---
+  rabbitmq:
+    host: rabbitmq # The service name from our docker-compose.yml
+
+jwt:
+  secret-key: 8b4571897df715a1cd7e30ece1f1d7e99397f91a131ad871a371beabb07498127e25d9b4fc6b3e2ddac46d81fcedbab3
+  access-token-expiration-ms: 900000
+  refresh-token-expiration-ms: 604800000

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/BiddingEngine/BiddingEngine.iml" filepath="$PROJECT_DIR$/BiddingEngine/BiddingEngine.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/AuctionServer/LiveAuction.AuctionServer.main.iml" filepath="$PROJECT_DIR$/.idea/modules/AuctionServer/LiveAuction.AuctionServer.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/IdentityServer/LiveAuction.IdentityServer.main.iml" filepath="$PROJECT_DIR$/.idea/modules/IdentityServer/LiveAuction.IdentityServer.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/ItemServer/LiveAuction.ItemServer.main.iml" filepath="$PROJECT_DIR$/.idea/modules/ItemServer/LiveAuction.ItemServer.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/Shared/LiveAuction.Shared.main.iml" filepath="$PROJECT_DIR$/.idea/modules/Shared/LiveAuction.Shared.main.iml" />
+    </modules>
+  </component>
+</project>

@@ -1,0 +1,79 @@
+services:
+  # PostgreSQL Database Service
+  postgres:
+    image: postgres:15
+    container_name: liveauction_postgres
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      # POSTGRES_DB: liveauction_db  <-- THIS LINE IS REMOVED
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d
+
+  # RabbitMQ Message Broker Service
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: liveauction_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  # Our IdentityServer Service
+  identity-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - SERVICE_NAME=IdentityServer
+    container_name: identity_server
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - rabbitmq
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/identity_db
+      SPRING_RABBITMQ_HOST: rabbitmq
+    volumes:
+      - ~/.gradle/caches:/root/.gradle/caches
+  # Our ItemServer Service
+  item-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - SERVICE_NAME=ItemServer
+    container_name: item_server
+    ports:
+      - "8082:8080"
+    depends_on:
+      - postgres
+      - rabbitmq
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/item_db
+      SPRING_RABBITMQ_HOST: rabbitmq
+    volumes:
+      - ~/.gradle/caches:/root/.gradle/caches
+  # Our AuctionServer Service
+  auction-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - SERVICE_NAME=AuctionServer
+    container_name: auction_server
+    ports:
+      - "8081:8080"
+    depends_on:
+      - postgres
+      - rabbitmq
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auction_db
+      SPRING_RABBITMQ_HOST: rabbitmq
+    volumes:
+      - ~/.gradle/caches:/root/.gradle/caches
+volumes:
+  postgres_data:
