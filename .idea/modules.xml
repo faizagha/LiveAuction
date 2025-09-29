@@ -6,6 +6,7 @@
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/AuctionServer/LiveAuction.AuctionServer.main.iml" filepath="$PROJECT_DIR$/.idea/modules/AuctionServer/LiveAuction.AuctionServer.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/IdentityServer/LiveAuction.IdentityServer.main.iml" filepath="$PROJECT_DIR$/.idea/modules/IdentityServer/LiveAuction.IdentityServer.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/ItemServer/LiveAuction.ItemServer.main.iml" filepath="$PROJECT_DIR$/.idea/modules/ItemServer/LiveAuction.ItemServer.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/ServiceClients/LiveAuction.ServiceClients.main.iml" filepath="$PROJECT_DIR$/.idea/modules/ServiceClients/LiveAuction.ServiceClients.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/Shared/LiveAuction.Shared.main.iml" filepath="$PROJECT_DIR$/.idea/modules/Shared/LiveAuction.Shared.main.iml" />
     </modules>
   </component>

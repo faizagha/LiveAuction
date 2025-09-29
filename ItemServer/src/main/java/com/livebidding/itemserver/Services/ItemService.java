@@ -1,7 +1,9 @@
 package com.livebidding.itemserver.Services;
 
 import com.livebidding.itemserver.Entities.Item;
+import com.livebidding.itemserver.RabbitMQ.Producer.ItemEventProducer;
 import com.livebidding.itemserver.Repositories.ItemRepository;
+import com.livebidding.shared.DTOs.EventDtos;
 import com.livebidding.shared.DTOs.ItemDtos.*;
 import com.livebidding.itemserver.Exceptions.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -20,10 +22,10 @@ import java.util.stream.Collectors;
 public class ItemService {
 
     private final ItemRepository itemRepository;
+    private final ItemEventProducer itemEventProducer;
 
     @Transactional
     public ItemView createItem(CreateItemRequest request, Authentication authentication) {
-        // NOTE: This assumes the JWT subject claim contains the User's UUID.
         UUID ownerId = UUID.fromString(authentication.getName());
         log.info("Creating item '{}' for user {}", request.name(), ownerId);
 
@@ -37,10 +39,11 @@ public class ItemService {
         Item savedItem = itemRepository.save(newItem);
         log.info("Successfully created item with ID {}", savedItem.getId());
 
-        // TODO: Implement asynchronous creation of ResourceUserRelation in IdentityServer.
-        // 1. Publish an "ITEM_CREATED" event to RabbitMQ.
-        // 2. The event payload should contain: { resourceId: savedItem.getId(), userId: ownerId, role: "ROLE_ITEM_OWNER" }
-        // 3. The IdentityServer will listen for this event and create the corresponding ResourceUserRelation.
+        EventDtos.ItemCreatedEvent itemCreatedEvent = new EventDtos.ItemCreatedEvent(
+                savedItem.getId(),
+                savedItem.getOwnerId()
+        );
+        itemEventProducer.sendItemCreatedEvent(itemCreatedEvent);
 
         return mapToItemView(savedItem);
     }
@@ -89,8 +92,17 @@ public class ItemService {
     }
 
     public List<ItemView> getMyItems(Authentication authentication) {
-        // TODO: Implement logic to find items by ownerId from the authentication principal
-        return null;
+        UUID userId = UUID.fromString(authentication.getName());
+        List<Item> itemsOfUser = itemRepository.findByOwnerId(userId);
+        return itemsOfUser.stream()
+                .map(item -> new ItemView(
+                        item.getId(),
+                        item.getOwnerId(),
+                        item.getName(),
+                        item.getDescription(),
+                        item.getStartingPrice()
+                ))
+                .toList();
     }
 
     public List<ItemView> getMarketplaceItems() {

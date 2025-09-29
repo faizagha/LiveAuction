@@ -81,8 +81,8 @@ public class AuctionController {
      * Auth: Public for transparency.
      */
     @GetMapping("/{id}/bids")
-    public ResponseEntity<Object> getBidsForAuction(@PathVariable UUID id) {
-        Object bids = auctionService.getBidsForAuction(id);
+    public ResponseEntity<List<BidView>> getBidsForAuction(@PathVariable UUID id) {
+        List<BidView> bids = auctionService.getBidsForAuction(id);
         return ResponseEntity.ok(bids);
     }
 
@@ -91,8 +91,8 @@ public class AuctionController {
      * Auth: Public.
      */
     @GetMapping("/{id}/winner")
-    public ResponseEntity<Object> getAuctionWinner(@PathVariable UUID id) {
-        Object winner = auctionService.getAuctionWinner(id);
+    public ResponseEntity<AuctionWinnerView> getAuctionWinner(@PathVariable UUID id) {
+        AuctionWinnerView winner = auctionService.getAuctionWinner(id);
         return ResponseEntity.ok(winner);
     }
 

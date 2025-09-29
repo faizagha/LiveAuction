@@ -2,7 +2,7 @@ package com.livebidding.serviceclients.Clients;
 
 import com.livebidding.shared.DTOs.AuthorizationDtos;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.Authentication;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -14,6 +14,7 @@ public class IdentityServerClient {
     private final WebClient webClient;
     private final String identityServerBaseUrl = "http://localhost:8080";
 
+    @Cacheable(value = "permissions", key = "{#authToken, #resourceId, #permissionNeeded}")
     public boolean checkPermission(
             String authToken,
             UUID resourceId,

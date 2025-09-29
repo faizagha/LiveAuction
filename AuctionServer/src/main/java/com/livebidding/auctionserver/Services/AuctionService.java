@@ -1,9 +1,11 @@
 package com.livebidding.auctionserver.Services;
 
 import com.livebidding.auctionserver.Entities.Auction;
+import com.livebidding.auctionserver.RabbitMQ.Producer.AuctionEventProducer;
 import com.livebidding.auctionserver.Repositories.AuctionRepository;
 import com.livebidding.shared.DTOs.AuctionDtos.*;
 import com.livebidding.auctionserver.Exceptions.ResourceNotFoundException;
+import com.livebidding.shared.DTOs.EventDtos;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
@@ -20,13 +22,12 @@ import java.util.stream.Collectors;
 public class AuctionService {
 
     private final AuctionRepository auctionRepository;
+    private final AuctionEventProducer auctionEventProducer;
 
     @Transactional
     public AuctionView createAuction(CreateAuctionRequest request, Authentication authentication) {
         UUID auctioneerId = UUID.fromString(authentication.getName());
         log.info("Creating auction for item {} by auctioneer {}", request.itemId(), auctioneerId);
-        
-        // TODO: Add authorization check - only an AUCTIONEER role can create an auction.
 
         Auction newAuction = Auction.builder()
                 .itemId(request.itemId())
@@ -35,14 +36,17 @@ public class AuctionService {
                 .endTime(request.endTime())
                 .status("SCHEDULED")
                 .build();
-        
+
         Auction savedAuction = auctionRepository.save(newAuction);
         log.info("Successfully created auction with ID {}", savedAuction.getId());
 
-        // TODO: Implement asynchronous creation of ResourceUserRelation in IdentityServer.
-        // 1. Publish an "AUCTION_CREATED" event to RabbitMQ.
-        // 2. The event payload should contain: { resourceId: savedAuction.getId(), userId: auctioneerId, role: "ROLE_AUCTIONEER" }
-        // 3. The IdentityServer will listen for this event and create the corresponding ResourceUserRelation.
+        EventDtos.AuctionCreatedEvent createdAuction = new EventDtos.AuctionCreatedEvent(
+                newAuction.getId(),
+                newAuction.getAuctioneerId(),
+                newAuction.getItemId()
+        );
+        auctionEventProducer.sendAuctionCreatedEvent(createdAuction);
+        log.info("Published AuctionCreatedEvent for auction ID: {}", savedAuction.getId());
 
         return mapToAuctionView(savedAuction);
     }
@@ -53,7 +57,7 @@ public class AuctionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Auction with ID " + id + " not found."));
         return mapToAuctionView(auction);
     }
-    
+
     public List<AuctionView> getAllAuctions() {
         log.info("Fetching all auctions");
         return auctionRepository.findAll().stream()
@@ -66,50 +70,60 @@ public class AuctionService {
         log.warn("Attempting to cancel auction with ID: {}", id);
         Auction auction = auctionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Auction with ID " + id + " not found."));
-        
-        // TODO: Add authorization check - only the auctioneer who created it can cancel.
-        
+
         auction.setStatus("CANCELLED");
         auctionRepository.save(auction);
         log.info("Successfully cancelled auction with ID: {}", id);
     }
 
     public List<AuctionView> searchAuctions() {
-        // TODO: Implement logic to find auctions, possibly with filters
-        return null;
+        log.info("Searching for all auctions");
+        return auctionRepository.findAll().stream()
+                .map(this::mapToAuctionView)
+                .collect(Collectors.toList());
     }
 
-    public void startAuction(UUID id, Authentication authentication) {
-        // TODO: Implement logic to change auction status from SCHEDULED to ACTIVE
-        // 1. Find auction.
-        // 2. Check auth (Tier 1).
-        // 3. Update status.
-        // 4. Publish AUCTION_STARTED event to RabbitMQ for the BiddingEngine.
+    public void startAuction(UUID auctionId, Authentication authentication) {
+        Auction auction = auctionRepository.findById(auctionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Auction with ID " + auctionId + " not found."));
+
+        auction.setStatus("ACTIVE");
+        auctionRepository.save(auction);
+        log.info("Auction with ID {} has been started and is now ACTIVE.", auctionId);
+
+        // TODO: Publish an "AUCTION_STARTED" event to RabbitMQ
+        // This will be consumed by the BiddingEngine to open the bidding room.
     }
 
-    public Object getBidsForAuction(UUID id) {
+    public List<BidView> getBidsForAuction(UUID id) {
+        log.info("Fetching bid history for auction {}", id);
         // TODO: This would communicate with the BiddingEngine to get a history of bids
         return null;
     }
 
-    public Object getAuctionWinner(UUID id) {
+    public AuctionWinnerView getAuctionWinner(UUID id) {
+        log.info("Fetching winner for auction {}", id);
         // TODO: This would communicate with the BiddingEngine to get the final winning bid
         return null;
     }
 
     public List<AuctionView> getMyAuctions(Authentication authentication) {
-        // TODO: Implement logic to find auctions by auctioneerId from the auth principal
-        return null;
+        UUID auctioneerId = UUID.fromString(authentication.getName());
+        log.info("Fetching auctions for auctioneer ID: {}", auctioneerId);
+        return auctionRepository.findByAuctioneerId(auctioneerId).stream()
+                .map(this::mapToAuctionView)
+                .collect(Collectors.toList());
     }
 
     private AuctionView mapToAuctionView(Auction auction) {
         return new AuctionView(
-            auction.getId(),
-            auction.getItemId(),
-            auction.getAuctioneerId(),
-            auction.getStartTime(),
-            auction.getEndTime(),
-            auction.getStatus()
+                auction.getId(),
+                auction.getItemId(),
+                auction.getAuctioneerId(),
+                auction.getStartTime(),
+                auction.getEndTime(),
+                auction.getStatus()
         );
     }
 }
+

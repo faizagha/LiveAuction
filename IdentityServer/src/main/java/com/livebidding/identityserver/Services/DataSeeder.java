@@ -4,6 +4,8 @@ import com.livebidding.identityserver.Entities.Permission;
 import com.livebidding.identityserver.Entities.Role;
 import com.livebidding.identityserver.Repositories.PermissionRepository;
 import com.livebidding.identityserver.Repositories.RoleRepository;
+import com.livebidding.shared.Constants.PermissionConstants;
+import com.livebidding.shared.Constants.RoleConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -23,33 +25,54 @@ public class DataSeeder implements CommandLineRunner {
     private final PermissionRepository permissionRepository;
 
     @Override
-    @Transactional // Ensures the whole method runs in a single database transaction
+    @Transactional
     public void run(String... args) throws Exception {
-        log.info("Starting data seeding process...");
+        log.info("Starting data seeding process for roles and permissions...");
 
-        // 1. Create all necessary permissions if they don't exist
-        Permission createItem = createPermissionIfNotFound("ITEM_CREATE");
-        Permission readItem = createPermissionIfNotFound("ITEM_READ");
-        Permission updateItem = createPermissionIfNotFound("ITEM_UPDATE");
-        Permission deleteItem = createPermissionIfNotFound("ITEM_DELETE");
+        // --- 1. Create all necessary permissions if they don't exist ---
+        Permission itemCreate = createPermissionIfNotFound(PermissionConstants.ITEM_CREATE);
+        Permission itemReadPublic = createPermissionIfNotFound(PermissionConstants.ITEM_READ_PUBLIC);
+        Permission itemUpdateOwn = createPermissionIfNotFound(PermissionConstants.ITEM_UPDATE_OWN);
+        Permission itemDeleteOwn = createPermissionIfNotFound(PermissionConstants.ITEM_DELETE_OWN);
+        Permission itemClaim = createPermissionIfNotFound(PermissionConstants.ITEM_CLAIM);
+        Permission auctionCreate = createPermissionIfNotFound(PermissionConstants.AUCTION_CREATE);
+        Permission auctionReadPublic = createPermissionIfNotFound(PermissionConstants.AUCTION_READ_PUBLIC);
+        Permission auctionManageLifecycle = createPermissionIfNotFound(PermissionConstants.AUCTION_MANAGE_LIFECYCLE);
+        Permission auctionCancelOwn = createPermissionIfNotFound(PermissionConstants.AUCTION_CANCEL_OWN);
+        Permission bidPlace = createPermissionIfNotFound(PermissionConstants.BID_PLACE);
+        Permission itemManageAuction = createPermissionIfNotFound(PermissionConstants.ITEM_MANAGE_AUCTION);
+        Permission platformManageContent = createPermissionIfNotFound(PermissionConstants.PLATFORM_MANAGE_CONTENT);
+        Permission platformManageUsers = createPermissionIfNotFound(PermissionConstants.PLATFORM_MANAGE_USERS);
 
-        Permission createAuction = createPermissionIfNotFound("AUCTION_CREATE");
-        Permission manageAuction = createPermissionIfNotFound("AUCTION_MANAGE");
-        Permission bidOnAuction = createPermissionIfNotFound("AUCTION_BID");
+        // --- 2. Create all necessary roles and assign permissions ---
 
-        // 2. Create all necessary roles and assign permissions
-        createRoleIfNotFound("ROLE_USER", bidOnAuction, readItem);
-        createRoleIfNotFound("ROLE_ITEM_OWNER", createItem, readItem, updateItem, deleteItem);
-        createRoleIfNotFound("ROLE_AUCTIONEER", createAuction, manageAuction, readItem);
-        createRoleIfNotFound("ROLE_ADMIN", createItem, readItem, updateItem, deleteItem, createAuction, manageAuction, bidOnAuction);
-        
+        // A basic user can view content and place bids.
+        createRoleIfNotFound(RoleConstants.ROLE_USER,
+                itemReadPublic, auctionReadPublic, bidPlace);
+
+        // An item owner can do everything a user can, plus manage their own items.
+        createRoleIfNotFound(RoleConstants.ROLE_ITEM_OWNER,
+                itemReadPublic, auctionReadPublic, bidPlace,
+                itemCreate, itemUpdateOwn, itemDeleteOwn, itemManageAuction);
+
+        // An auctioneer can do everything a user can, plus manage auctions.
+        createRoleIfNotFound(RoleConstants.ROLE_AUCTIONEER,
+                itemReadPublic, auctionReadPublic, bidPlace,
+                itemClaim, auctionCreate, auctionManageLifecycle, auctionCancelOwn);
+
+        // A moderator can manage platform content.
+        createRoleIfNotFound(RoleConstants.ROLE_MODERATOR,
+                platformManageContent);
+
+        // An admin can do everything.
+        createRoleIfNotFound(RoleConstants.ROLE_ADMIN,
+                itemCreate, itemReadPublic, itemUpdateOwn, itemDeleteOwn, itemClaim,
+                auctionCreate, auctionReadPublic, auctionManageLifecycle, auctionCancelOwn,
+                bidPlace, itemManageAuction, platformManageContent, platformManageUsers);
+
         log.info("Data seeding process finished successfully.");
     }
 
-    /**
-     * Helper method to create a Permission if it doesn't already exist.
-     * This makes the seeding process idempotent (safe to run multiple times).
-     */
     @Transactional
     protected Permission createPermissionIfNotFound(String name) {
         Optional<Permission> permissionOpt = permissionRepository.findByName(name);
@@ -60,18 +83,16 @@ public class DataSeeder implements CommandLineRunner {
         return permissionOpt.get();
     }
 
-    /**
-     * Helper method to create a Role and assign permissions if the role doesn't exist.
-     */
     @Transactional
     protected void createRoleIfNotFound(String name, Permission... permissions) {
         Optional<Role> roleOpt = roleRepository.findByName(name);
         if (roleOpt.isEmpty()) {
             Role newRole = Role.builder()
-                .name(name)
-                .permissions(new HashSet<>(Arrays.asList(permissions)))
-                .build();
+                    .name(name)
+                    .permissions(new HashSet<>(Arrays.asList(permissions)))
+                    .build();
             roleRepository.save(newRole);
+            log.info("Created role: {}", name);
         }
     }
 }
