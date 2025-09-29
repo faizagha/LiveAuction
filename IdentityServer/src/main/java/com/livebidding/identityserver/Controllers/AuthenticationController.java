@@ -1,6 +1,7 @@
 package com.livebidding.identityserver.Controllers;
 
 import com.livebidding.identityserver.Services.AuthenticationService;
+import com.livebidding.shared.DTOs.AuthorizationDtos;
 import com.livebidding.shared.DTOs.UserDtos.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,11 +29,11 @@ public class AuthenticationController {
         return ResponseEntity.ok(response);
     }
 
-//    @PostMapping("/refresh")
-//    public ResponseEntity<AuthResponse> refreshToken(@Valid @RequestBody RefreshTokenRequest refreshTokenRequest) {
-//        AuthResponse response = authService.refreshToken(refreshTokenRequest);
-//        return ResponseEntity.ok(response);
-//    }
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refreshToken(@Valid @RequestBody AuthorizationDtos.RefreshTokenRequest refreshTokenRequest) {
+        AuthResponse response = authService.refreshToken(refreshTokenRequest);
+        return ResponseEntity.ok(response);
+    }
 
     @GetMapping("/me")
     public ResponseEntity<UserView> getCurrentUser(Authentication authentication) {

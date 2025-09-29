@@ -11,19 +11,23 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
+import org.springframework.security.core.Authentication;
+
 @RestController
-@RequestMapping("/api/authorization") // New controller for Tier 3 checks
+@RequestMapping("/api/authorization")
 @RequiredArgsConstructor
 public class AuthorizationController {
 
     private final AuthorizationService authorizationService;
 
-    @GetMapping("/check")
+    @GetMapping("/check-permission")
     public ResponseEntity<AuthorizationResponse> checkPermission(
-            @RequestParam UUID userId,
+            Authentication authentication,
             @RequestParam UUID resourceId,
             @RequestParam String permission) {
-        
+
+        UUID userId = UUID.fromString(authentication.getName());
+
         AuthorizationResponse response = authorizationService.checkPermission(userId, resourceId, permission);
         return ResponseEntity.ok(response);
     }

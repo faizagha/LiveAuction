@@ -29,6 +29,7 @@ extra["snippetsDir"] = file("build/generated-snippets")
 
 dependencies {
     implementation(project(":Shared"))
+    implementation(project(":ServiceClients"))
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-security")

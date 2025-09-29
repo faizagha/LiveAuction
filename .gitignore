@@ -1,0 +1,15 @@
+# --- IDE Files ---
+# Ignore the entire IntelliJ IDEA configuration folder
+.idea/
+
+# --- Build Output ---
+# Ignore Gradle build folders and cache
+build/
+.gradle/
+
+# --- Environment Secrets ---
+# Ignore the file containing our secret JWT key
+.env
+
+# --- OS Specific Files ---
+.DS_Store

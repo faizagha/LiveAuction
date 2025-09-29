@@ -1,2 +1,2 @@
 rootProject.name = "LiveAuction"
-include("IdentityServer", "AuctionServer", "ItemServer", "Shared")
+include("IdentityServer", "AuctionServer", "ItemServer", "Shared", "ServiceClients")

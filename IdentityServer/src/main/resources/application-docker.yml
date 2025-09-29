@@ -1,0 +1,26 @@
+# Docker-specific configuration for IdentityServer
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/identity_db
+    username: user
+    password: password
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  rabbitmq:
+    host: rabbitmq
+
+jwt:
+  # This key should be injected as an environment variable in a real setup
+  secret-key: ${JWT_SECRET_KEY}
+  access-token-expiration-ms: 900000
+  refresh-token-expiration-ms: 604800000

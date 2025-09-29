@@ -2,11 +2,12 @@ package com.livebidding.auctionserver;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-// Import this class
 import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
+import org.springframework.context.annotation.ComponentScan;
 
-// Add the 'exclude' property to the annotation
 @SpringBootApplication(exclude = {UserDetailsServiceAutoConfiguration.class})
+@ComponentScan(basePackages = {"com.livebidding.auctionserver", "com.livebidding.serviceclients"})
+
 public class AuctionServerApplication {
 
     public static void main(String[] args) {

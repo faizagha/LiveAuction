@@ -29,6 +29,7 @@ configurations {
 dependencies {
     // --- Project Modules ---
     implementation(project(":Shared"))
+    implementation(project(":ServiceClients"))
 
     // --- Spring Boot Starters ---
     implementation("org.springframework.boot:spring-boot-starter-web")

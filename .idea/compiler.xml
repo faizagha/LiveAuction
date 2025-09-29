@@ -8,6 +8,7 @@
           <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.projectlombok/lombok/1.18.40/398c6d2d7c42c96b65e78d2ddc9be0058c163453/lombok-1.18.40.jar" />
         </processorPath>
         <module name="LiveAuction.AuctionServer.main" />
+        <module name="LiveAuction.ServiceClients.main" />
         <module name="LiveAuction.ItemServer.main" />
         <module name="LiveAuction.Shared.main" />
         <module name="LiveAuction.IdentityServer.main" />
@@ -36,9 +37,15 @@
       <module name="LiveAuction.ItemServer" options="-parameters" />
       <module name="LiveAuction.ItemServer.main" options="-parameters" />
       <module name="LiveAuction.ItemServer.test" options="-parameters" />
+      <module name="LiveAuction.ServiceClients" options="-parameters" />
+      <module name="LiveAuction.ServiceClients.main" options="-parameters" />
+      <module name="LiveAuction.ServiceClients.test" options="-parameters" />
       <module name="LiveAuction.Shared" options="-parameters" />
       <module name="LiveAuction.Shared.main" options="-parameters" />
       <module name="LiveAuction.Shared.test" options="-parameters" />
+      <module name="ServiceClients" options="-parameters" />
+      <module name="ServiceClients.main" options="-parameters" />
+      <module name="ServiceClients.test" options="-parameters" />
       <module name="Shared" options="-parameters" />
       <module name="Shared.main" options="-parameters" />
       <module name="Shared.test" options="-parameters" />

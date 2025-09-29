@@ -4,7 +4,7 @@ FROM eclipse-temurin:21-jdk-jammy as builder
 WORKDIR /app
 
 # Copy EVERYTHING from our context into the container.
-# The .dockerignore file will prevent junk from being copied.
+# The .dockerignore file will prevent junk (like build folders) from being copied.
 COPY . .
 
 # Build the entire project. Gradle will find all the sub-modules.

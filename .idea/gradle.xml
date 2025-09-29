@@ -11,6 +11,7 @@
             <option value="$PROJECT_DIR$/AuctionServer" />
             <option value="$PROJECT_DIR$/IdentityServer" />
             <option value="$PROJECT_DIR$/ItemServer" />
+            <option value="$PROJECT_DIR$/ServiceClients" />
             <option value="$PROJECT_DIR$/Shared" />
           </set>
         </option>

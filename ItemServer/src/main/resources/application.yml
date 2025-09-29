@@ -1,16 +1,18 @@
 server:
   # The port the application will run on INSIDE the container.
   # Docker Compose handles mapping this to a port on your local machine (8080, 8081, etc.).
-  port: 8080
+  port: 8082
 
 # Spring Boot Configuration
 spring:
   # --- Database (PostgreSQL) Configuration ---
   datasource:
-    url: jdbc:postgresql://postgres:5432/item_db
+    url: jdbc:h2:mem:itemdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     username: user
     password: password
-    driver-class-name: org.postgresql.Driver
+    driver-class-name: org.h2.Driver
+
+#    driver-class-name: org.postgresql.Driver
 
   # --- JPA / Hibernate Configuration ---
   jpa:

@@ -1,0 +1,24 @@
+# Docker-specific configuration for AuctionServer
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/auction_db
+    username: user
+    password: password
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  rabbitmq:
+    host: rabbitmq
+
+jwt:
+  # This key must be the same as the one in the IdentityServer
+  secret-key: ${JWT_SECRET_KEY}

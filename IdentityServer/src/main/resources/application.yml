@@ -7,10 +7,10 @@ server:
 spring:
   # --- Database (PostgreSQL) Configuration ---
   datasource:
-    url: jdbc:postgresql://postgres:5432/identity_db
+    url: jdbc:h2:mem:identitydb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     username: user
     password: password
-    driver-class-name: org.postgresql.Driver
+    driver-class-name: org.h2.Driver
 
   # --- JPA / Hibernate Configuration ---
   jpa:
@@ -25,9 +25,9 @@ spring:
         format_sql: true
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
-  # --- RabbitMQ Configuration ---
-  rabbitmq:
-    host: rabbitmq # The service name from our docker-compose.yml
+#  # --- RabbitMQ Configuration ---
+#  rabbitmq:
+#    host: rabbitmq # The service name from our docker-compose.yml
 
 jwt:
   secret-key: 8b4571897df715a1cd7e30ece1f1d7e99397f91a131ad871a371beabb07498127e25d9b4fc6b3e2ddac46d81fcedbab3

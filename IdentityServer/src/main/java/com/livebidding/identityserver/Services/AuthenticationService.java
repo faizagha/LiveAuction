@@ -1,6 +1,8 @@
 package com.livebidding.identityserver.Services;
 
 import com.livebidding.identityserver.Exceptions.ResourceNotFoundException;
+import com.livebidding.identityserver.Exceptions.TokenException;
+import com.livebidding.shared.DTOs.AuthorizationDtos;
 import com.livebidding.shared.DTOs.UserDtos;
 import com.livebidding.identityserver.Entities.RefreshToken;
 import com.livebidding.identityserver.Entities.Role;
@@ -106,6 +108,42 @@ public class AuthenticationService {
         refreshTokenRepository.save(refreshToken);
         log.debug("Created and saved new refresh token {} for user {}", refreshToken.getId(), user.getEmail());
         return refreshToken;
+    }
+
+    @Transactional
+    public UserDtos.AuthResponse refreshToken(AuthorizationDtos.RefreshTokenRequest request) {
+        String requestRefreshToken = request.refreshToken();
+        log.info("Attempting to refresh token.");
+
+        // 1. Find the token in the database
+        RefreshToken foundToken = refreshTokenRepository.findByToken(requestRefreshToken)
+                .orElseThrow(() -> {
+                    log.warn("Refresh token not found in database.");
+                    return new TokenException("Refresh token not found.");
+                });
+
+        // 2. Verify that the token has not expired
+        if (foundToken.getExpiryDate().isBefore(Instant.now())) {
+            refreshTokenRepository.delete(foundToken); // Clean up expired token
+            log.warn("Refresh token {} has expired. Deleting token.", foundToken.getId());
+            throw new TokenException("Refresh token has expired. Please log in again.");
+        }
+
+        // 3. The token is valid, get the user and generate a new ACCESS token
+        User user = foundToken.getUser();
+        String newAccessToken = jwtService.generateAccessToken(user);
+        log.info("Successfully generated new access token for user: {}", user.getEmail());
+
+        // 4. (Token Rotation) Invalidate the old refresh token and create a new one
+        refreshTokenRepository.delete(foundToken);
+        RefreshToken newRefreshToken = createAndSaveRefreshToken(user);
+
+        // 5. Return the new access token and the NEW refresh token
+        return new UserDtos.AuthResponse(
+                newAccessToken,
+                newRefreshToken.getToken(),
+                new UserDtos.UserView(user.getId(), user.getFirstName(), user.getLastName(), user.getEmail())
+        );
     }
 }
 
